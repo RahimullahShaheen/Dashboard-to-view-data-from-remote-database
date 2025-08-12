@@ -64,7 +64,7 @@ function App() {
         <Header currentUser={currentUser} onLogout={handleLogout} />
         <main className="container mx-auto px-4 py-8">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-            <DataTable />
+            <DataTable currentUser={currentUser}/>
           </div>
         </main>
       </div>

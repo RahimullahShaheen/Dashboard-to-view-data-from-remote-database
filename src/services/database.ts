@@ -1,9 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { User, AssessmentResult, UserWithAssessment, AuthUser, LoginCredentials } from '../types';
-
 // Supabase configuration
-const supabaseUrl = "https://lmrikideqbrwutwlwdki.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtcmlraWRlcWJyd3V0d2x3ZGtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4OTk2NDEsImV4cCI6MjA2OTQ3NTY0MX0.mvqwGyC0u9kcXskIxkmf-tQp7kGa0tzaeryipfEl1IE";
+const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
+const supabaseKey = process.env.REACT_APP_SUPABASE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
   throw new Error('Missing Supabase environment variables. Please check your .env file.');
@@ -12,6 +11,47 @@ if (!supabaseUrl || !supabaseKey) {
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
 export class DatabaseService {
+  static async getAssessmentResultsByUserId(userId: number): Promise<AssessmentResult[]> {
+  try {
+    const { data, error } = await supabase
+      .from('assessment_results')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching assessment results by user ID:', error);
+      throw error;
+    }
+    return data || [];
+  } catch (error) {
+    console.error('Assessment results by user error:', error);
+    throw error;
+  }
+}
+    /**
+   * Update an existing user record
+   */
+  static async updateUser(user: User): Promise<User> {
+    const { data, error } = await supabase
+      .from('users')
+      .update({
+        name: user.name,
+        email: user.email,
+        age: user.age,
+        education: user.education,
+        institute: user.institute,
+        notes: user.notes
+      })
+      .eq('id', user.id)
+      .single();
+
+    if (error) {
+      console.error('Error updating user:', error);
+      throw error;
+    }
+    return data as User;
+  }
   // Get all users from Supabase
   static async getUsers(): Promise<User[]> {
     try {

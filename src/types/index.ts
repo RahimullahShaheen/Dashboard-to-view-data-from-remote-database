@@ -6,6 +6,7 @@ export interface User {
   education: string | null;
   institute: string | null;
   created_at: string;
+  notes?: string;
 }
 
 export interface AssessmentResult {
@@ -30,7 +31,7 @@ export interface UserWithAssessment extends User {
 export interface AuthUser {
   id: string;
   email: string;
-  role?: string;
+  role: string;
 }
 
 export interface LoginCredentials {
